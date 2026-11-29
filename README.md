@@ -24,7 +24,7 @@ macOS links **Natural scrolling** globally across both trackpad and mouse. Keep 
 
 ## Build & Run on Your MacBook
 
-### Option 1: Build and install as a macOS `.app` bundle (Recommended)
+### Build and install as a macOS `.app` bundle
 
 ```bash
 ./scripts/build-app.sh --install --open
@@ -35,12 +35,6 @@ This compiles a release binary, packages `MacScrollInverter.app`, ad-hoc signs i
 Other useful build flags:
 - `./scripts/build-app.sh` — build to `dist/MacScrollInverter.app` without installing
 - `./scripts/build-app.sh --universal` — build a universal (`arm64` + `x86_64`) app bundle
-
-### Option 2: Run directly via Swift Package Manager
-
-```bash
-swift run MacScrollInverter
-```
 
 ### Run Unit Tests
 
@@ -55,7 +49,7 @@ macOS requires **Accessibility** permission for any app that modifies system-wid
 1. Keep **System Settings → Trackpad → Scroll & Zoom → Natural scrolling** turned **ON** (so your trackpad works naturally).
 2. Launch **Mac Scroll Inverter**—it will appear in your menu bar and prompt for Accessibility permission.
 3. Click the menu bar icon → **Open Accessibility Settings…** (or open **System Settings → Privacy & Security → Accessibility**).
-4. Enable **Mac Scroll Inverter** (if running via `swift run`, enable your Terminal app instead).
+4. Enable **Mac Scroll Inverter**.
 5. The app detects the permission automatically within ~1.5 seconds and starts inverting mouse scroll right away—no restart needed.
 
 > **Note about Apple Magic Mouse**: Because the Magic Mouse uses a touch surface that emits the same gesture/momentum phases as a trackpad, it is classified as a touch device and left untouched.
