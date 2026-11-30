@@ -31,19 +31,40 @@ See [`SECURITY.md`](SECURITY.md) for the security architecture and vulnerability
 - macOS 12 Monterey or later (macOS 13+ for Launch at Login)
 - Xcode Command Line Tools (`xcode-select --install`)
 
-## Build & Run on Your MacBook
+## Installation
 
-### Build and install as a macOS `.app` bundle
+### Option 1: Install via Homebrew (Recommended)
+
+```bash
+brew install --cask adamskas/tap/mac-scroll-inverter
+```
+
+> **Gatekeeper note (ad-hoc signed):** Prebuilt releases are ad-hoc signed with Hardened Runtime (not notarized with a paid Apple Developer ID). If macOS blocks launching the app on first open, clear the download quarantine attribute:
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/MacScrollInverter.app
+> ```
+
+### Option 2: Download from GitHub Releases
+
+1. Download the latest `MacScrollInverter-<version>.dmg` from [GitHub Releases](https://github.com/adamskas/mac-scroll-inverter/releases/latest).
+2. Open the disk image and drag **MacScrollInverter.app** into **/Applications**.
+3. If macOS Gatekeeper blocks the first launch, clear quarantine:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/MacScrollInverter.app
+   ```
+
+### Option 3: Build from Source
 
 ```bash
 ./scripts/build-app.sh --install --open
 ```
 
-This compiles a release binary, packages `MacScrollInverter.app`, signs it with Hardened Runtime (ad-hoc by default), installs it to `/Applications/MacScrollInverter.app`, and launches it in your menu bar.
+This compiles a release binary, generates `AppIcon.icns`, packages `MacScrollInverter.app`, signs it with Hardened Runtime (ad-hoc by default), installs it to `/Applications/MacScrollInverter.app`, and launches it in your menu bar.
 
 Other useful build flags:
 - `./scripts/build-app.sh` — build to `dist/MacScrollInverter.app` without installing
 - `./scripts/build-app.sh --universal` — build a universal (`arm64` + `x86_64`) app bundle
+- `./scripts/build-app.sh --version 1.0.0 --zip --dmg` — build versioned `.zip` and `.dmg` release archives
 - `./scripts/build-app.sh --sign-identity "Developer ID Application: ..."` — sign with a specific Apple signing identity
 
 ### Run Unit Tests
@@ -64,13 +85,23 @@ macOS requires **Accessibility** permission for any app that modifies system-wid
 
 > **Note about Apple Magic Mouse**: Because the Magic Mouse uses a touch surface that emits the same gesture/momentum phases as a trackpad, it is classified as a touch device and left untouched.
 
+## Uninstall
+
+- **Homebrew:**
+  ```bash
+  brew uninstall --cask --zap adamskas/tap/mac-scroll-inverter
+  ```
+- **Manual:** Disable **Launch at Login** in the menu bar menu (if enabled), quit **Mac Scroll Inverter**, delete `/Applications/MacScrollInverter.app`, and remove **Mac Scroll Inverter** from **System Settings → Privacy & Security → Accessibility**.
+
 ## Project Structure
 
 - [`Package.swift`](Package.swift) — Swift Package Manager manifest
 - [`Sources/MacScrollInverterCore/`](Sources/MacScrollInverterCore/) — Pure Swift scroll classification and delta inversion engine
 - [`Sources/MacScrollInverter/`](Sources/MacScrollInverter/) — Native macOS menu bar app (`AppKit`, `CoreGraphics`, `ServiceManagement`)
 - [`Tests/MacScrollInverterCoreTests/`](Tests/MacScrollInverterCoreTests/) — Unit tests for scroll source classification and axis inversion
-- [`scripts/build-app.sh`](scripts/build-app.sh) — Release `.app` bundle builder and installer
+- [`scripts/build-app.sh`](scripts/build-app.sh) — Release `.app` bundle builder, signer, and archive packager
+- [`scripts/generate-icns.sh`](scripts/generate-icns.sh) — Generates `AppIcon.icns` from native CoreGraphics rendering
+- [`.github/workflows/`](.github/workflows/) — macOS CI and GitHub Release automation
 - [`SECURITY.md`](SECURITY.md) — Security architecture and vulnerability reporting policy
 - [`LICENSE`](LICENSE) — Apache License 2.0
 

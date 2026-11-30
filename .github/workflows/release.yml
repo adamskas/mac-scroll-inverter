@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    name: Build & Publish macOS Release
+    runs-on: macos-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract release version
+        id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests
+        run: swift test
+
+      - name: Build universal release bundle and archives
+        run: |
+          ./scripts/build-app.sh \
+            --universal \
+            --version "${{ steps.version.outputs.version }}" \
+            --build-number "${{ github.run_number }}" \
+            --zip \
+            --dmg
+
+      - name: Generate SHA-256 checksums
+        working-directory: dist
+        run: |
+          shasum -a 256 \
+            "MacScrollInverter-${{ steps.version.outputs.version }}.dmg" \
+            "MacScrollInverter-${{ steps.version.outputs.version }}.zip" \
+            > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Attest DMG build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/MacScrollInverter-${{ steps.version.outputs.version }}.dmg"
+
+      - name: Attest ZIP build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/MacScrollInverter-${{ steps.version.outputs.version }}.zip"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          NOTES_FILE="$(mktemp)"
+          cat > "$NOTES_FILE" <<EOF
+          ## Mac Scroll Inverter ${GITHUB_REF_NAME}
+
+          Universal macOS build (\`arm64\` + \`x86_64\`), ad-hoc code signed with Hardened Runtime.
+          Free, Apache-2.0 licensed, 100% local & offline (zero analytics, telemetry, or network requests).
+
+          ### Install via Homebrew
+          \`\`\`bash
+          brew install --cask adamskas/tap/mac-scroll-inverter
+          \`\`\`
+
+          ### Manual Install
+          1. Download \`MacScrollInverter-${VERSION}.dmg\` (or \`.zip\`), open it, and drag **MacScrollInverter.app** into **/Applications**.
+          2. Because this release is **ad-hoc signed** (not notarized with a paid Apple Developer ID), macOS Gatekeeper will quarantine the download. Clear the quarantine attribute after installing:
+             \`\`\`bash
+             xattr -dr com.apple.quarantine /Applications/MacScrollInverter.app
+             \`\`\`
+          3. Launch **Mac Scroll Inverter** and grant **Accessibility** permission in **System Settings → Privacy & Security → Accessibility**.
+
+          ### Verify Checksums & Build Provenance
+          \`\`\`bash
+          shasum -a 256 -c SHA256SUMS.txt
+          gh attestation verify MacScrollInverter-${VERSION}.dmg --owner adamskas
+          \`\`\`
+          EOF
+
+          gh release create "${GITHUB_REF_NAME}" \
+            "dist/MacScrollInverter-${VERSION}.dmg" \
+            "dist/MacScrollInverter-${VERSION}.zip" \
+            "dist/SHA256SUMS.txt" \
+            --title "Mac Scroll Inverter ${GITHUB_REF_NAME}" \
+            --notes-file "$NOTES_FILE"

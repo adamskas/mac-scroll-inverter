@@ -6,11 +6,14 @@ APP_NAME="MacScrollInverter"
 DISPLAY_NAME="Mac Scroll Inverter"
 BUNDLE_ID="dev.skasu.MacScrollInverter"
 VERSION="1.0.0"
+BUILD_NUMBER="1"
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 
 UNIVERSAL=false
 INSTALL=false
 OPEN_APP=false
+CREATE_ZIP=false
+CREATE_DMG=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -25,6 +28,30 @@ while [[ $# -gt 0 ]]; do
     --open)
       OPEN_APP=true
       shift
+      ;;
+    --zip)
+      CREATE_ZIP=true
+      shift
+      ;;
+    --dmg)
+      CREATE_DMG=true
+      shift
+      ;;
+    --version)
+      if [[ $# -lt 2 || -z "$2" ]]; then
+        echo "Error: --version requires a non-empty version argument." >&2
+        exit 1
+      fi
+      VERSION="${2#v}"
+      shift 2
+      ;;
+    --build-number)
+      if [[ $# -lt 2 || -z "$2" ]]; then
+        echo "Error: --build-number requires a non-empty build number argument." >&2
+        exit 1
+      fi
+      BUILD_NUMBER="$2"
+      shift 2
       ;;
     --sign-identity)
       if [[ $# -lt 2 || -z "$2" ]]; then
@@ -42,6 +69,10 @@ Options:
   --universal           Build a universal binary (arm64 + x86_64)
   --install             Copy the built app to /Applications/${APP_NAME}.app
   --open                Launch the app after building
+  --zip                 Create dist/${APP_NAME}-<version>.zip archive
+  --dmg                 Create dist/${APP_NAME}-<version>.dmg disk image
+  --version <ver>       Set bundle version (default: ${VERSION})
+  --build-number <num>  Set CFBundleVersion build number (default: ${BUILD_NUMBER})
   --sign-identity <id>  Code-signing identity (default: "-" for ad-hoc)
   -h, --help            Show this help message
 EOF
@@ -106,6 +137,8 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
     <string>${DISPLAY_NAME}</string>
     <key>CFBundleExecutable</key>
     <string>${APP_NAME}</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
     <string>${BUNDLE_ID}</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -117,7 +150,7 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
     <key>CFBundleShortVersionString</key>
     <string>${VERSION}</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>${BUILD_NUMBER}</string>
     <key>LSMinimumSystemVersion</key>
     <string>12.0</string>
     <key>LSUIElement</key>
@@ -130,6 +163,9 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
 </plist>
 EOF
 
+echo "Generating AppIcon.icns..."
+"${ROOT_DIR}/scripts/generate-icns.sh" "${RESOURCES_DIR}/AppIcon.icns"
+
 if [[ "$SIGN_IDENTITY" == "-" ]]; then
   echo "Ad-hoc code signing ${APP_BUNDLE} with Hardened Runtime..."
   codesign --force --deep --options runtime --sign - "$APP_BUNDLE"
@@ -140,6 +176,26 @@ fi
 
 echo "Verifying code signature..."
 codesign --verify --deep --strict --verbose=2 "$APP_BUNDLE"
+
+if [[ "$CREATE_ZIP" == true ]]; then
+  ZIP_PATH="${ROOT_DIR}/dist/${APP_NAME}-${VERSION}.zip"
+  rm -f "$ZIP_PATH"
+  echo "Creating zip archive: ${ZIP_PATH}..."
+  ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$ZIP_PATH"
+fi
+
+if [[ "$CREATE_DMG" == true ]]; then
+  DMG_PATH="${ROOT_DIR}/dist/${APP_NAME}-${VERSION}.dmg"
+  DMG_STAGE="$(mktemp -d)"
+  trap 'rm -rf "${DMG_STAGE:-}"' EXIT
+  cp -R "$APP_BUNDLE" "${DMG_STAGE}/${APP_NAME}.app"
+  ln -s /Applications "${DMG_STAGE}/Applications"
+  rm -f "$DMG_PATH"
+  echo "Creating disk image: ${DMG_PATH}..."
+  hdiutil create -volname "$DISPLAY_NAME" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null
+  rm -rf "$DMG_STAGE"
+  DMG_STAGE=""
+fi
 
 TARGET_APP="$APP_BUNDLE"
 
