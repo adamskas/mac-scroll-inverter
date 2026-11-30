@@ -30,11 +30,12 @@ macOS links **Natural scrolling** globally across both trackpad and mouse. Keep 
 ./scripts/build-app.sh --install --open
 ```
 
-This compiles a release binary, packages `MacScrollInverter.app`, ad-hoc signs it, installs it to `/Applications/MacScrollInverter.app`, and launches it in your menu bar.
+This compiles a release binary, packages `MacScrollInverter.app`, signs it with Hardened Runtime (ad-hoc by default), installs it to `/Applications/MacScrollInverter.app`, and launches it in your menu bar.
 
 Other useful build flags:
 - `./scripts/build-app.sh` — build to `dist/MacScrollInverter.app` without installing
 - `./scripts/build-app.sh --universal` — build a universal (`arm64` + `x86_64`) app bundle
+- `./scripts/build-app.sh --sign-identity "Developer ID Application: ..."` — sign with a specific Apple signing identity
 
 ### Run Unit Tests
 
@@ -61,3 +62,4 @@ macOS requires **Accessibility** permission for any app that modifies system-wid
 - [`Sources/MacScrollInverter/`](Sources/MacScrollInverter/) — Native macOS menu bar app (`AppKit`, `CoreGraphics`, `ServiceManagement`)
 - [`Tests/MacScrollInverterCoreTests/`](Tests/MacScrollInverterCoreTests/) — Unit tests for scroll source classification and axis inversion
 - [`scripts/build-app.sh`](scripts/build-app.sh) — Release `.app` bundle builder and installer
+- [`SECURITY.md`](SECURITY.md) — Security architecture and vulnerability reporting policy

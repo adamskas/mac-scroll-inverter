@@ -4,38 +4,51 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_NAME="MacScrollInverter"
 DISPLAY_NAME="Mac Scroll Inverter"
-BUNDLE_ID="com.local.MacScrollInverter"
+BUNDLE_ID="dev.skasu.MacScrollInverter"
 VERSION="1.0.0"
+SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 
 UNIVERSAL=false
 INSTALL=false
 OPEN_APP=false
 
-for arg in "$@"; do
-  case "$arg" in
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --universal)
       UNIVERSAL=true
+      shift
       ;;
     --install)
       INSTALL=true
+      shift
       ;;
     --open)
       OPEN_APP=true
+      shift
+      ;;
+    --sign-identity)
+      if [[ $# -lt 2 || -z "$2" ]]; then
+        echo "Error: --sign-identity requires a non-empty signing identity argument." >&2
+        exit 1
+      fi
+      SIGN_IDENTITY="$2"
+      shift 2
       ;;
     -h|--help)
       cat <<EOF
 Usage: ./scripts/build-app.sh [options]
 
 Options:
-  --universal   Build a universal binary (arm64 + x86_64)
-  --install     Copy the built app to /Applications/${APP_NAME}.app
-  --open        Launch the app after building
-  -h, --help    Show this help message
+  --universal           Build a universal binary (arm64 + x86_64)
+  --install             Copy the built app to /Applications/${APP_NAME}.app
+  --open                Launch the app after building
+  --sign-identity <id>  Code-signing identity (default: "-" for ad-hoc)
+  -h, --help            Show this help message
 EOF
       exit 0
       ;;
     *)
-      echo "Unknown option: $arg" >&2
+      echo "Unknown option: $1" >&2
       exit 1
       ;;
   esac
@@ -117,13 +130,31 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
 </plist>
 EOF
 
-echo "Ad-hoc code signing ${APP_BUNDLE}..."
-codesign --force --deep --sign - "$APP_BUNDLE"
+if [[ "$SIGN_IDENTITY" == "-" ]]; then
+  echo "Ad-hoc code signing ${APP_BUNDLE} with Hardened Runtime..."
+  codesign --force --deep --options runtime --sign - "$APP_BUNDLE"
+else
+  echo "Code signing ${APP_BUNDLE} with identity '${SIGN_IDENTITY}' and Hardened Runtime..."
+  codesign --force --deep --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
+fi
+
+echo "Verifying code signature..."
+codesign --verify --deep --strict --verbose=2 "$APP_BUNDLE"
 
 TARGET_APP="$APP_BUNDLE"
 
 if [[ "$INSTALL" == true ]]; then
   INSTALL_PATH="/Applications/${APP_NAME}.app"
+  if pgrep -x "$APP_NAME" >/dev/null 2>&1; then
+    echo "Stopping running ${DISPLAY_NAME} instance..."
+    pkill -x "$APP_NAME" || true
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+      if ! pgrep -x "$APP_NAME" >/dev/null 2>&1; then
+        break
+      fi
+      sleep 0.2
+    done
+  fi
   echo "Installing to ${INSTALL_PATH}..."
   rm -rf "$INSTALL_PATH"
   cp -R "$APP_BUNDLE" "$INSTALL_PATH"

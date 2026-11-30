@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settingsStore = SettingsStore()
     private var settings: ScrollSettings
     private let scrollEventTap: ScrollEventTap
+    private let instanceGuard: SingleInstanceGuard?
 
     private var statusItem: NSStatusItem?
     private let menu = NSMenu()
@@ -58,10 +59,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         keyEquivalent: "q"
     )
 
-    override init() {
+    init(instanceGuard: SingleInstanceGuard? = nil) {
         let loadedSettings = settingsStore.load()
         self.settings = loadedSettings
         self.scrollEventTap = ScrollEventTap(settings: loadedSettings)
+        self.instanceGuard = instanceGuard
         super.init()
 
         self.scrollEventTap.onScrollObserved = { [weak self] source, inverted in
@@ -80,6 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         stopPermissionPolling()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         scrollEventTap.stop()
+        instanceGuard?.release()
     }
 
     // MARK: - Setup

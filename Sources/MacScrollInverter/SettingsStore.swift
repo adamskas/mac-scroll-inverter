@@ -3,10 +3,10 @@ import MacScrollInverterCore
 
 final class SettingsStore {
     private enum Key {
-        static let isEnabled = "com.macscrollinverter.isEnabled"
-        static let invertVertical = "com.macscrollinverter.invertVertical"
-        static let invertHorizontal = "com.macscrollinverter.invertHorizontal"
-        static let includeSmoothScrollMice = "com.macscrollinverter.includeSmoothScrollMice"
+        static let isEnabled = "dev.skasu.MacScrollInverter.isEnabled"
+        static let invertVertical = "dev.skasu.MacScrollInverter.invertVertical"
+        static let invertHorizontal = "dev.skasu.MacScrollInverter.invertHorizontal"
+        static let includeSmoothScrollMice = "dev.skasu.MacScrollInverter.includeSmoothScrollMice"
     }
 
     private let defaults: UserDefaults
