@@ -63,3 +63,8 @@ macOS requires **Accessibility** permission for any app that modifies system-wid
 - [`Tests/MacScrollInverterCoreTests/`](Tests/MacScrollInverterCoreTests/) — Unit tests for scroll source classification and axis inversion
 - [`scripts/build-app.sh`](scripts/build-app.sh) — Release `.app` bundle builder and installer
 - [`SECURITY.md`](SECURITY.md) — Security architecture and vulnerability reporting policy
+- [`LICENSE`](LICENSE) — Apache License 2.0
+
+## License
+
+Released under the [Apache License 2.0](LICENSE).
