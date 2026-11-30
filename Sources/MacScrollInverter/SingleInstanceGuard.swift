@@ -57,20 +57,17 @@ final class SingleInstanceGuard {
             attributes: [.posixPermissions: 0o700]
         )
 
+        let flags: Int32 = O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC | O_EXLOCK | O_NONBLOCK
         let fd = resolvedLockURL.path.withCString { pathPointer in
-            Darwin.open(pathPointer, O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC, S_IRUSR | S_IWUSR)
+            Darwin.open(pathPointer, flags, S_IRUSR | S_IWUSR)
         }
 
         if fd < 0 {
-            if errno == ELOOP {
+            let err = errno
+            if err == EWOULDBLOCK || err == EAGAIN || err == ELOOP {
                 return nil
             }
             return SingleInstanceGuard(lockFileDescriptor: -1)
-        }
-
-        if Darwin.flock(fd, LOCK_EX | LOCK_NB) != 0 {
-            _ = Darwin.close(fd)
-            return nil
         }
 
         return SingleInstanceGuard(lockFileDescriptor: fd)
@@ -80,7 +77,6 @@ final class SingleInstanceGuard {
         guard lockFileDescriptor >= 0 else { return }
         let fd = lockFileDescriptor
         lockFileDescriptor = -1
-        _ = Darwin.flock(fd, LOCK_UN)
         _ = Darwin.close(fd)
     }
 }
