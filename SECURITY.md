@@ -18,7 +18,7 @@ Please include steps to reproduce, the macOS version, and how the app was built 
 Mac Scroll Inverter requires macOS **Accessibility** permission to modify system-wide mouse wheel scroll events, so the app is intentionally minimal and hardened:
 
 - **Zero external dependencies:** Uses only Apple system frameworks (`Foundation`, `AppKit`, `CoreGraphics`, `ApplicationServices`, `ServiceManagement`).
-- **Zero network access:** Makes no outbound connections, telemetry calls, or update checks.
+- **100% local & offline (zero network access):** Collects no analytics or telemetry and makes no outbound or inbound network requests (no tracking, no update checks, no listening sockets).
 - **Minimal event scope:** The `CGEvent` tap subscribes exclusively to `CGEventType.scrollWheel` and does not observe keyboard, mouse button, pointer movement, or window content events.
 - **Hardened Runtime (`--options runtime`):** `scripts/build-app.sh` signs the `.app` bundle with macOS Hardened Runtime and strict signature verification to block `DYLD_INSERT_LIBRARIES` injection and unauthorized library loading.
 - **Single-instance enforcement:** Prevents duplicate instances from attaching overlapping event taps.

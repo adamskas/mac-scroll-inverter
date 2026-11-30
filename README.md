@@ -2,7 +2,7 @@
 
 # Mac Scroll Inverter
 
-A lightweight, native macOS menu bar utility that reverses scroll direction **only for external mice**, leaving your MacBook trackpad (and Magic Trackpad) completely untouched.
+A free, open-source, lightweight native macOS menu bar utility that reverses scroll direction **only for external mice**, leaving your MacBook trackpad (and Magic Trackpad) completely untouched. Runs 100% locally with zero analytics, zero telemetry, and zero network requests.
 
 ## Why?
 
@@ -16,6 +16,15 @@ macOS links **Natural scrolling** globally across both trackpad and mouse. Keep 
 - **Menu bar app**: Runs quietly in the macOS menu bar with no Dock icon and shows the last detected scroll source (`Mouse wheel (inverted)` vs `Trackpad (untouched)`).
 - **Sleep/wake resilient**: Automatically re-enables the event tap after MacBook sleep/wake or macOS tap timeouts.
 - **Launch at Login**: Native `SMAppService` support (macOS 13+) when built as a `.app` bundle.
+
+## Privacy & Security
+
+- **Free & open-source**: Released under the [Apache License 2.0](LICENSE)—free to use, audit, modify, and build yourself.
+- **100% local & offline**: Collects no analytics or telemetry and makes no outbound or inbound network requests (no tracking, no external APIs, no background update checks).
+- **Zero third-party dependencies**: Built exclusively with Apple's native macOS frameworks (`AppKit`, `CoreGraphics`, `ApplicationServices`, `ServiceManagement`).
+- **Scroll-wheel events only**: The Accessibility `CGEvent` tap subscribes exclusively to `CGEventType.scrollWheel`—never keystrokes, clicks, pointer positions, or screen content.
+
+See [`SECURITY.md`](SECURITY.md) for the security architecture and vulnerability reporting policy.
 
 ## Requirements
 
