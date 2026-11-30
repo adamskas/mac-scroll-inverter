@@ -1,4 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#c026d3"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">MS</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg-grad" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="55%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+
+    <radialGradient id="ambient-glow" cx="256" cy="256" r="210" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#6366f1" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="rim-grad" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03"/>
+    </linearGradient>
+
+    <linearGradient id="mouse-fill" x1="256" y1="108" x2="256" y2="404" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+
+    <linearGradient id="wheel-grad" x1="256" y1="164" x2="256" y2="248" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+
+    <linearGradient id="arrow-up-grad" x1="96" y1="192" x2="96" y2="316" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+
+    <linearGradient id="arrow-down-grad" x1="416" y1="196" x2="416" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#d946ef"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base rounded squircle -->
+  <rect width="512" height="512" rx="115" fill="url(#bg-grad)"/>
+  <rect width="512" height="512" rx="115" fill="url(#ambient-glow)"/>
+  <rect x="2" y="2" width="508" height="508" rx="113" stroke="url(#rim-grad)" stroke-width="4"/>
+
+  <!-- Left UP arrow (inverted scroll up) -->
+  <path d="M96 316 V198" stroke="url(#arrow-up-grad)" stroke-width="20" stroke-linecap="round"/>
+  <path d="M64 230 L96 192 L128 230" stroke="url(#arrow-up-grad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right DOWN arrow (scroll down) -->
+  <path d="M416 196 V314" stroke="url(#arrow-down-grad)" stroke-width="20" stroke-linecap="round"/>
+  <path d="M384 282 L416 320 L448 282" stroke="url(#arrow-down-grad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Minimalist top-down mouse capsule -->
+  <rect x="164" y="108" width="184" height="296" rx="92" fill="url(#mouse-fill)" stroke="#f8fafc" stroke-width="18"/>
+
+  <!-- Subtle button seam and divider -->
+  <path d="M256 117 V164" stroke="#f8fafc" stroke-opacity="0.32" stroke-width="5"/>
+  <path d="M172 226 H236 M276 226 H340" stroke="#f8fafc" stroke-opacity="0.32" stroke-width="5"/>
+
+  <!-- Scroll wheel pill -->
+  <rect x="236" y="164" width="40" height="84" rx="20" fill="url(#wheel-grad)"/>
+  <path d="M245 191 H267 M245 206 H267 M245 221 H267" stroke="#0f172a" stroke-opacity="0.38" stroke-width="3.5" stroke-linecap="round"/>
 </svg>

@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/icon.svg" width="64" height="64" alt="Mac Scroll Inverter">
 
 # Mac Scroll Inverter
 
@@ -100,7 +100,8 @@ macOS requires **Accessibility** permission for any app that modifies system-wid
 - [`Sources/MacScrollInverter/`](Sources/MacScrollInverter/) — Native macOS menu bar app (`AppKit`, `CoreGraphics`, `ServiceManagement`)
 - [`Tests/MacScrollInverterCoreTests/`](Tests/MacScrollInverterCoreTests/) — Unit tests for scroll source classification and axis inversion
 - [`scripts/build-app.sh`](scripts/build-app.sh) — Release `.app` bundle builder, signer, and archive packager
-- [`scripts/generate-icns.sh`](scripts/generate-icns.sh) — Generates `AppIcon.icns` from native CoreGraphics rendering
+- [`scripts/generate-icns.sh`](scripts/generate-icns.sh) — Generates `AppIcon.icns` from [`assets/AppIcon.png`](assets/AppIcon.png)
+- [`assets/`](assets/) — Vector source ([`icon.svg`](assets/icon.svg)) and 1024×1024 app icon ([`AppIcon.png`](assets/AppIcon.png))
 - [`.github/workflows/`](.github/workflows/) — macOS CI and GitHub Release automation
 - [`SECURITY.md`](SECURITY.md) — Security architecture and vulnerability reporting policy
 - [`LICENSE`](LICENSE) — Apache License 2.0
